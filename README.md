@@ -1,22 +1,27 @@
 # Kiva warehouse simulation
 
-A simulation of a robotic warehouse: small robots drive under shelving pods,
-lift them and bring them to people who pick the products for each order.
-It is the same idea Amazon uses with its Kiva (now Amazon Robotics) drives.
+How fast can a robotic warehouse fill orders, and what slows it down?
 
-The question behind it: **how much do product placement, the number of robots
-and the way robots are dispatched change how fast orders get done?**
-We answer it by running the warehouse on real order data from the Brazilian
-e-commerce shop Olist instead of made-up orders.
+This project models a Kiva-style warehouse, the system behind Amazon Robotics:
+instead of people walking between shelves, robots bring whole shelves to the
+people who pick the items. The warehouse runs on real orders from Olist,
+a Brazilian online shop, and we change three things to see what happens:
+
+- where products are stored,
+- how many robots there are,
+- how robots get their jobs and share the aisles.
+
+The short answer: traffic rules decide whether the warehouse works at all,
+keeping popular products near the stations cuts waiting on busy days by more
+than half, and past about 12 robots extra robots don't help in this hall.
 
 ![Illustration of a robotic warehouse: orange robots carrying grey shelving pods to picking stations where a worker picks items](docs/img/hero.jpg)
 
 <sub>Illustration generated with GPT image (via Codex). Everything below it comes from the simulation itself.</sub>
 
-## The idea in one picture
+## How one order is filled
 
-In a classic warehouse people walk to the shelves. Here the shelves come to the
-people. One order goes through four steps:
+Every order goes through the same four steps:
 
 ![Four steps: the robot drives under a pod and lifts it, carries it along an aisle, a worker picks items at the station, the robot puts the pod back](docs/img/steps.jpg)
 
@@ -32,27 +37,21 @@ break down.
 
 ## What it looks like
 
-The live view (Solara, opens in the browser). The interface is in Polish; the
-short glossary is below the picture.
+The live view runs in the browser. Controls and settings are on the left, the
+map in the middle, and on the right live statistics, how the robots spend
+their time, station load and the list of orders as they are picked.
 
 ![The simulation's web interface: warehouse map in the middle, controls on the left, live statistics and the order list on the right](docs/img/ui.png)
 
-| On screen | Meaning |
-| --- | --- |
-| Sterowanie / Ustawienia | controls (reset, play, step) / settings: warehouse, robots, orders, placement, volume |
-| Statystyki na żywo | live statistics: orders done, average time per order, battery, station load |
-| Czas floty | how the robots spend their time: picking, driving with a pod, driving empty, queues, idle, charging |
-| Roboty / Zamówienia na żywo | every robot's state, and every order as it is picked |
-
 Brown squares are pods, numbered squares are robots, blue icons on the edge
-(S1, S2) are picking stations and green ones are chargers. With "Pokaż trasy"
+(S1, S2) are picking stations and green ones are chargers. With route display
 switched on you also see each robot's planned route and the cells it has
 reserved.
 
 Warehouses are plain JSON files in [`layouts/`](layouts/README.md), so a new
 hall is a text drawing, not code. Four of the five included ones:
 
-![Four warehouse layouts: kiva_standard, wide aisles, an L-shaped hall and two halls](docs/img/layouts.png)
+![Four warehouse layouts: standard, wide aisles, an L-shaped hall and two halls](docs/img/layouts.png)
 
 ## What we found
 
@@ -112,7 +111,7 @@ per hour and the hall finishes at most about 540, whether with 16 or 32 robots.
   times (35.0 s vs 35.4 s, 16 robots at ×5). Olist deadlines are days away, so within a
   shift the second rule only looks at the battery.
 - **Layout.** With ABC placement and 8 robots at ×5 (3 seeds), the L-shaped
-  hall and wide aisles are fastest (29 s per order), kiva_standard needs 40 s
+  hall and wide aisles are fastest (29 s per order), the standard layout needs 40 s
   and the two-hall layout 47 s.
 
 ## How far to trust it
